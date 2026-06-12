@@ -1,0 +1,2 @@
+reservationId,guestId,guestName,guestEmail,guestPhone,guestNationality,roomNumber,roomType,roomFloor,roomPrice,checkIn,checkOut,status,totalPrice
+E8885FC5,B5CC4440,nika,nika@gmail.com,599876543,Georgian,101,Standard,1,89.0,2026-06-12,2026-06-13,PENDING,89.00

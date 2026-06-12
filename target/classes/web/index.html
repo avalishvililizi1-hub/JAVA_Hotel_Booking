@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grand Hotel Reservation System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ─── Header ─── -->
+<header>
+  <div class="header-inner">
+    <div class="header-title">
+      <span class="hotel-icon">🏨</span>
+      <span>Grand Hotel Reservation System</span>
+    </div>
+    <span class="header-sub">Management Dashboard</span>
+  </div>
+</header>
+
+<!-- ─── Tab Navigation ─── -->
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="rooms">Rooms</button>
+  <button class="tab-btn" data-tab="guests">Guests</button>
+  <button class="tab-btn" data-tab="reservations">Reservations</button>
+  <button class="tab-btn" data-tab="reports">Reports</button>
+  <button class="tab-btn" data-tab="network">Network</button>
+</nav>
+
+<!-- ════════════════ ROOMS TAB ════════════════ -->
+<section id="tab-rooms" class="tab-content active">
+  <div class="card">
+    <div class="card-header">
+      <h2>Rooms</h2>
+      <button class="btn btn-success" onclick="openModal('modal-add-room')">+ Add Room</button>
+    </div>
+    <div class="table-wrap">
+      <table id="rooms-table">
+        <thead>
+          <tr>
+            <th>Room #</th><th>Type</th><th>Floor</th>
+            <th>Price/Night</th><th>Status</th><th>Description</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rooms-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ GUESTS TAB ════════════════ -->
+<section id="tab-guests" class="tab-content">
+  <div class="card">
+    <div class="card-header">
+      <h2>Guests</h2>
+      <button class="btn btn-success" onclick="openModal('modal-add-guest')">+ Add Guest</button>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="guest-search" placeholder="Search by name, email or ID…" />
+      <button class="btn btn-primary" onclick="searchGuests()">Search</button>
+      <button class="btn btn-secondary" onclick="clearGuestSearch()">Clear</button>
+    </div>
+    <div class="table-wrap">
+      <table id="guests-table">
+        <thead>
+          <tr>
+            <th>Guest ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Nationality</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="guests-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ RESERVATIONS TAB ════════════════ -->
+<section id="tab-reservations" class="tab-content">
+  <div class="card">
+    <div class="card-header">
+      <h2>Reservations</h2>
+      <button class="btn btn-success" onclick="openModal('modal-new-reservation')">+ New Reservation</button>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="res-search" placeholder="Search by ID, guest, room or status…" />
+      <button class="btn btn-primary" onclick="searchReservations()">Search</button>
+      <button class="btn btn-secondary" onclick="clearResSearch()">Clear</button>
+    </div>
+    <div class="table-wrap">
+      <table id="reservations-table">
+        <thead>
+          <tr>
+            <th>Res. ID</th><th>Guest</th><th>Room</th><th>Type</th>
+            <th>Check-In</th><th>Check-Out</th><th>Nights</th><th>Total</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="reservations-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ REPORTS TAB ════════════════ -->
+<section id="tab-reports" class="tab-content">
+  <div class="card">
+    <div class="card-header">
+      <h2>Reports</h2>
+      <div>
+        <button class="btn btn-primary" onclick="loadReport('hotel')">Hotel Report</button>
+        <button class="btn btn-success" onclick="loadReport('reservations')">Reservation Report</button>
+      </div>
+    </div>
+    <pre id="report-output" class="report-box">Click a button above to generate a report.</pre>
+  </div>
+</section>
+
+<!-- ════════════════ NETWORK TAB ════════════════ -->
+<section id="tab-network" class="tab-content">
+  <div class="card">
+    <div class="card-header">
+      <h2>Network Console</h2>
+      <span class="badge badge-info">TCP Server: localhost:9090</span>
+    </div>
+    <p class="network-info">The TCP ReservationServer runs in the background. Use the buttons below to query it via the REST proxy.</p>
+    <div class="network-controls">
+      <button class="btn btn-success" onclick="networkList()">LIST All Reservations</button>
+      <button class="btn btn-primary" onclick="networkFind()">FIND by ID</button>
+      <button class="btn btn-secondary" onclick="clearNetwork()">Clear</button>
+    </div>
+    <pre id="network-output" class="network-console">Network console ready…</pre>
+  </div>
+</section>
+
+<!-- ════════════════ MODALS ════════════════ -->
+
+<!-- Add Room -->
+<div id="modal-add-room" class="modal-overlay" onclick="closeOnBackdrop(event,'modal-add-room')">
+  <div class="modal">
+    <div class="modal-header"><h3>Add New Room</h3><button class="modal-close" onclick="closeModal('modal-add-room')">✕</button></div>
+    <form id="form-add-room" onsubmit="submitAddRoom(event)">
+      <label>Room Number <input name="roomNumber" required /></label>
+      <label>Floor <input name="floor" type="number" value="1" required /></label>
+      <label>Price per Night ($) <input name="pricePerNight" type="number" step="0.01" required /></label>
+      <label>Type
+        <select name="type" onchange="toggleRoomExtras(this)">
+          <option value="Standard">Standard</option>
+          <option value="Deluxe">Deluxe</option>
+          <option value="Suite">Suite</option>
+        </select>
+      </label>
+      <div id="room-extra-standard">
+        <label>Max Occupancy <input name="extraValue" type="number" value="2" /></label>
+      </div>
+      <div id="room-extra-deluxe" style="display:none">
+        <label><input name="extraFlag" type="checkbox" /> Has Sea View</label>
+      </div>
+      <div id="room-extra-suite" style="display:none">
+        <label>Number of Rooms <input name="extraValue2" type="number" value="2" /></label>
+        <label><input name="extraFlag2" type="checkbox" /> Has Jacuzzi</label>
+      </div>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-success">Save</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-add-room')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Room -->
+<div id="modal-edit-room" class="modal-overlay" onclick="closeOnBackdrop(event,'modal-edit-room')">
+  <div class="modal">
+    <div class="modal-header"><h3>Edit Room</h3><button class="modal-close" onclick="closeModal('modal-edit-room')">✕</button></div>
+    <form id="form-edit-room" onsubmit="submitEditRoom(event)">
+      <input type="hidden" name="roomNumber" />
+      <label>Floor <input name="floor" type="number" required /></label>
+      <label>Price per Night ($) <input name="pricePerNight" type="number" step="0.01" required /></label>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-primary">Update</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-room')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Guest -->
+<div id="modal-add-guest" class="modal-overlay" onclick="closeOnBackdrop(event,'modal-add-guest')">
+  <div class="modal">
+    <div class="modal-header"><h3>Add New Guest</h3><button class="modal-close" onclick="closeModal('modal-add-guest')">✕</button></div>
+    <form id="form-add-guest" onsubmit="submitAddGuest(event)">
+      <label>Full Name <input name="name" required /></label>
+      <label>Email <input name="email" type="email" required /></label>
+      <label>Phone <input name="phone" /></label>
+      <label>Nationality <input name="nationality" /></label>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-success">Save</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-add-guest')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Guest -->
+<div id="modal-edit-guest" class="modal-overlay" onclick="closeOnBackdrop(event,'modal-edit-guest')">
+  <div class="modal">
+    <div class="modal-header"><h3>Edit Guest</h3><button class="modal-close" onclick="closeModal('modal-edit-guest')">✕</button></div>
+    <form id="form-edit-guest" onsubmit="submitEditGuest(event)">
+      <input type="hidden" name="guestId" />
+      <label>Full Name <input name="name" required /></label>
+      <label>Email <input name="email" type="email" required /></label>
+      <label>Phone <input name="phone" /></label>
+      <label>Nationality <input name="nationality" /></label>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-primary">Update</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-guest')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- New Reservation -->
+<div id="modal-new-reservation" class="modal-overlay" onclick="closeOnBackdrop(event,'modal-new-reservation')">
+  <div class="modal">
+    <div class="modal-header"><h3>New Reservation</h3><button class="modal-close" onclick="closeModal('modal-new-reservation')">✕</button></div>
+    <form id="form-new-reservation" onsubmit="submitNewReservation(event)">
+      <label>Guest
+        <select name="guestId" id="res-guest-select"></select>
+      </label>
+      <label>Available Room
+        <select name="roomNumber" id="res-room-select"></select>
+      </label>
+      <label>Check-In Date <input name="checkIn" type="date" required /></label>
+      <label>Check-Out Date <input name="checkOut" type="date" required /></label>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-success">Create Reservation</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-new-reservation')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Change Reservation Status -->
+<div id="modal-change-status" class="modal-overlay" onclick="closeOnBackdrop(event,'modal-change-status')">
+  <div class="modal">
+    <div class="modal-header"><h3>Change Status</h3><button class="modal-close" onclick="closeModal('modal-change-status')">✕</button></div>
+    <form id="form-change-status" onsubmit="submitChangeStatus(event)">
+      <input type="hidden" name="reservationId" />
+      <label>New Status
+        <select name="status">
+          <option value="PENDING">Pending</option>
+          <option value="CONFIRMED">Confirmed</option>
+          <option value="CANCELLED">Cancelled</option>
+          <option value="COMPLETED">Completed</option>
+        </select>
+      </label>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-primary">Update</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-change-status')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
